@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>מערכת סינון AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#eef3f1;--panel:#fff;--panel2:#f4f8f6;--ink:#10231e;--muted:#5d726a;--line:#d8e4de;
+ --brand:#0b6b4f;--brand2:#0e8a65;--accent:#e8b33a;--danger:#c0392b;--ok:#0b6b4f;--warn:#b7791f;
+ --shadow:0 10px 30px rgba(16,35,30,.08);--radius:18px;
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#0a1512;--panel:#12211c;--panel2:#162a23;--ink:#eaf4f0;--muted:#9db8ad;--line:#243c33;--brand:#18b07f;--brand2:#22c48f;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+body{margin:0;font-family:Heebo,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;min-height:40px}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 90px}
+.hero{background:linear-gradient(135deg,#073d2c,#0b6b4f 55%,#0e8a65);color:#fff;border-radius:26px;padding:28px 24px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:240px;height:240px;border:34px solid rgba(255,255,255,.10);border-radius:50%}
+.hero h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px);line-height:1.05;font-weight:900}
+.hero p{margin:0;max-width:640px;color:#d7f0e6;font-size:17px;line-height:1.6}
+.heroRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.master{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:10px 14px;border-radius:999px;font-weight:800}
+.switch{width:58px;height:34px;border-radius:999px;border:0;background:#5b7a6e;position:relative;flex:none;padding:0}
+.switch:after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]:after{transform:translateX(-24px)}
+.pill{background:#fff;color:#073d2c;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
+.pill.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat b{font-size:30px;display:block;line-height:1}
+.stat span{color:var(--muted);font-size:14px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 12px}
+nav.tabs button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:700}
+nav.tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+section.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+section.panel.active{display:block}
+h2{margin:0 0 6px;font-size:24px}
+.sub{color:var(--muted);margin:0 0 18px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 10px;font-size:17px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+input[type=text],input[type=url],input[type=time],select,textarea{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1}
+.row .btn{flex:none}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-weight:800}
+.btn.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--danger)}
+.btn.small{padding:6px 14px;min-height:36px;font-size:14px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.preset{border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:16px;padding:16px 10px;text-align:center}
+.preset b{display:block;font-size:17px}
+.preset span{color:var(--muted);font-size:13px}
+.preset.active{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--panel))}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cat b{font-size:15px}.cat small{display:block;color:var(--muted)}
+.cat .switch{width:50px;height:30px}.cat .switch:after{width:22px;height:22px}
+.cat .switch[aria-checked="true"]{background:var(--brand)}
+.cat .switch[aria-checked="true"]:after{transform:translateX(-20px)}
+.result{border-radius:14px;padding:16px;margin-top:14px;display:none;line-height:1.6}
+.result.show{display:block}
+.result.block{background:#fdecea;color:#7c1d14;border:1px solid #f3c2bc}
+.result.allow{background:#e6f5ee;color:#07402e;border:1px solid #b7e2cf}
+@media(prefers-color-scheme:dark){.result.block{background:#3a1712;color:#ffd9d2}.result.allow{background:#0d2f22;color:#c8f2df}}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;flex-wrap:wrap}
+.item small{color:var(--muted);display:block}
+.code{font-size:26px;font-weight:900;letter-spacing:4px;direction:ltr}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#fff3d6;color:#7a5410}
+.tag.ok{background:#dff3e8;color:#075c40}
+.empty{color:var(--muted);text-align:center;padding:26px;border:1px dashed var(--line);border-radius:14px;margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--brand)}
+canvas#preview{width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:14px;display:none}
+.yt{aspect-ratio:16/9;width:100%;border:0;border-radius:14px;background:#000;display:none;margin-top:14px}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.days button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}
+.days button.on{background:var(--brand);color:#fff}
+.log{font-size:14px;color:var(--muted);display:grid;gap:8px;margin-top:12px}
+.log div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.notice{background:#fff8e6;color:#6b4e0a;border:1px solid #f0d48a;border-radius:14px;padding:14px 16px;line-height:1.7;margin-top:16px}
+@media(prefers-color-scheme:dark){.notice{background:#33270c;color:#ffe3a1;border-color:#6b5518}}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:14px}
+.step{display:flex;gap:12px;align-items:flex-start;line-height:1.6}
+.step:before{counter-increment:s;content:counter(s);background:var(--brand);color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+.toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline:16px;max-width:520px;margin:auto;background:#10231e;color:#fff;padding:14px 18px;border-radius:14px;text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.show{opacity:1}
+@media(max-width:760px){.row{flex-direction:column;align-items:stretch}.row .btn{width:100%}.stats{grid-template-columns:1fr 1fr}.grid,.cats{grid-template-columns:1fr}.presets{grid-template-columns:1fr 1fr}section.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero">
+  <h1>🛡️ מערכת סינון AI</h1>
+  <p>דשבורד ניהול אחד: הגדרת חסימות וקטגוריות, בדיקת אתרים, סינון תמונות בטשטוש, יוטיוב מסונן, שעות פעילות ובקשות פתיחה.</p><p style="margin-top:10px;background:rgba(0,0,0,.25);display:inline-block;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700">גרסת קישור — דשבורד הגדרות ובדיקות. אכיפה בתוך כל המכשיר דורשת אפליקציית APK נפרדת.</p>
+  <div class="heroRow">
+   <div class="master"><button class="switch" id="masterSwitch" role="switch" aria-checked="true" aria-label="הפעלת הסינון"></button><span id="masterLabel">הגדרות הסינון פעילות</span></div>
+   <button class="pill" onclick="go('devices')">➕ הוספת מכשיר</button>
+   <button class="pill ghost" onclick="exportConfig()">⬇️ הורדת קובץ הגדרות</button>
+  </div>
+ </header>
+
+ <div class="stats">
+  <div class="stat"><b id="stDevices">0</b><span>מכשירים מחוברים</span></div>
+  <div class="stat"><b id="stBlocked">0</b><span>אתרים חסומים ידנית</span></div>
+  <div class="stat"><b id="stChecks">0</b><span>בדיקות שבוצעו</span></div>
+  <div class="stat"><b id="stStopped">0</b><span>נחסמו בבדיקה</span></div>
+ </div>
+
+ <nav class="tabs" id="tabs">
+  <button class="active" data-t="dash">דשבורד</button>
+  <button data-t="devices">מכשירים</button>
+  <button data-t="images">סינון תמונות AI</button>
+  <button data-t="youtube">יוטיוב מסונן</button>
+  <button data-t="lists">חסימות ובדיקה</button>
+  <button data-t="requests">בקשות פתיחה <span id="reqBadge"></span></button>
+  <button data-t="install">התקנה בטלפון</button>
+ </nav>
+
+ <section class="panel active" id="p-dash">
+  <h2>רמת סינון</h2>
+  <p class="sub">בחר רמה, והקטגוריות יתעדכנו מיד. אפשר גם לכוון כל קטגוריה בנפרד.</p>
+  <div class="presets" id="presets">
+   <button class="preset" data-level="light"><b>קל</b><span>רק תוכן מסוכן</span></button>
+   <button class="preset active" data-level="medium"><b>בינוני</b><span>משפחתי מאוזן</span></button>
+   <button class="preset" data-level="strict"><b>מחמיר</b><span>בלי רשתות ומשחקים</span></button>
+   <button class="preset" data-level="max"><b>מקסימלי</b><span>רק מה שאושר</span></button>
+  </div>
+  <h3 style="margin:0 0 12px">קטגוריות חסומות</h3>
+  <div class="cats" id="cats"></div>
+
+  <div class="grid" style="margin-top:18px">
+   <div class="card">
+    <h3>🕐 שעות פעילות</h3>
+    <div class="row">
+     <div><label>משעה</label><input type="time" id="fromTime" value="06:00"></div>
+     <div><label>עד שעה</label><input type="time" id="toTime" value="23:00"></div>
+    </div>
+    <label style="margin-top:12px">ימים</label>
+    <div class="days" id="days"></div>
+    <div class="cat" style="margin-top:14px"><div><b>מצב שבת</b><small>חסימה מלאה בשבת</small></div><button class="switch" role="switch" aria-checked="true" data-toggle="shabbat" aria-label="מצב שבת"></button></div>
+   </div>
+   <div class="card">
+    <h3>📋 יומן פעילות</h3>
+    <div class="log" id="log"><div>המערכת הופעלה. כל פעולה שתעשה תירשם כאן.</div></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel" id="p-devices">
+  <h2>מכשירים בניהולך</h2>
+  <p class="sub">הוסף מכשיר, קבל קוד צימוד בן 6 ספרות, והזן אותו באפליקציה בטלפון של הילד / העובד. מרגע החיבור אתה מנהל אותו מכאן.</p>
+  <div class="row">
+   <div><label>שם המכשיר</label><input type="text" id="devName" placeholder="לדוגמה: הטלפון של יוסי"></div>
+   <div><label>סוג</label><select id="devType"><option>טלפון אנדרואיד</option><option>אייפון</option><option>טאבלט</option><option>מחשב</option></select></div>
+   <div><label>רמת סינון</label><select id="devLevel"><option>קל</option><option selected>בינוני</option><option>מחמיר</option><option>מקסימלי</option></select></div>
+   <button class="btn" onclick="addDevice()">הוספה + קוד צימוד</button>
+  </div>
+  <div id="devList"><div class="empty">עדיין אין מכשירים. הוסף את המכשיר הראשון למעלה.</div></div>
+ </section>
+
+ <section class="panel" id="p-images">
+  <h2>סינון תמונות AI</h2>
+  <p class="sub">העלה תמונה ובדוק איך הסינון מטשטש אותה לפני שהיא מוצגת במכשיר. כוון את עוצמת הטשטוש והמצב.</p>
+  <div class="grid">
+   <div class="card">
+    <label>בחר תמונה לבדיקה</label>
+    <input type="file" id="imgFile" accept="image/*" style="width:100%">
+    <label style="margin-top:16px">עוצמת טשטוש: <span id="blurVal">18</span></label>
+    <input type="range" id="blurRange" min="2" max="40" value="18">
+    <label style="margin-top:10px">מצב סינון</label>
+    <select id="imgMode"><option value="blur">טשטוש חזק</option><option value="pixel">פיקסלים</option><option value="hide">הסתרה מלאה</option></select>
+    <div class="cat" style="margin-top:14px"><div><b>טשטוש פנים</b><small>זיהוי וטשטוש פנים בתמונות</small></div><button class="switch" role="switch" aria-checked="true" data-toggle="faces" aria-label="טשטוש פנים"></button></div>
+    <div class="cat" style="margin-top:10px"><div><b>בדיקה לפני הצגה</b><small>כל תמונה נסרקת לפני טעינה</small></div><button class="switch" role="switch" aria-checked="true" data-toggle="prescan" aria-label="בדיקה לפני הצגה"></button></div>
+    <button class="btn secondary" style="margin-top:14px;width:100%" id="peekBtn">👁️ הצג מקור (לחיצה ממושכת)</button>
+   </div>
+   <div class="card">
+    <h3>תצוגה מסוננת</h3>
+    <canvas id="preview"></canvas>
+    <div class="empty" id="imgEmpty">התמונה המסוננת תופיע כאן</div>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel" id="p-youtube">
+  <h2>יוטיוב מסונן</h2>
+  <p class="sub">הדבק קישור לסרטון או כתוב חיפוש. המערכת בודקת מילים חסומות ומציגה רק תוכן שעבר את הסינון, בתוך נגן נקי בלי המלצות.</p>
+  <div class="row">
+   <div style="flex:3"><label>קישור יוטיוב או מילת חיפוש</label><input type="text" id="ytInput" placeholder="לדוגמה: שיעור תורה, או קישור לסרטון"></div>
+   <button class="btn" onclick="checkYoutube()">בדיקה וצפייה</button>
+  </div>
+  <div class="result" id="ytResult"></div>
+  <iframe class="yt" id="ytFrame" allowfullscreen title="נגן יוטיוב מסונן"></iframe>
+  <div class="cat" style="margin-top:16px"><div><b>מצב מוגבל ביוטיוב</b><small>מסתיר סרטונים למבוגרים מהתוצאות</small></div><button class="switch" role="switch" aria-checked="true" data-toggle="ytRestricted" aria-label="מצב מוגבל"></button></div>
+  <div class="cat" style="margin-top:10px"><div><b>חסימת תגובות וצ׳אט חי</b><small>בלי תגובות מתחת לסרטונים</small></div><button class="switch" role="switch" aria-checked="true" data-toggle="ytComments" aria-label="חסימת תגובות"></button></div>
+ </section>
+
+ <section class="panel" id="p-lists">
+  <h2>בדיקת אתר וחסימות</h2>
+  <p class="sub">כתוב כתובת אתר ובדוק מיד אם היא תיחסם לפי ההגדרות שלך. אפשר להוסיף כל אתר לרשימת החסומים או המותרים.</p>
+  <div class="row">
+   <div style="flex:3"><label>כתובת אתר</label><input type="text" id="siteInput" placeholder="לדוגמה: facebook.com" dir="ltr" style="text-align:left"></div>
+   <button class="btn" onclick="checkSite()">בדיקה</button>
+  </div>
+  <div class="result" id="siteResult"></div>
+  <div class="grid" style="margin-top:18px">
+   <div class="card"><h3>🚫 רשימת חסומים (<span id="blockCount">0</span>)</h3><div class="list" id="blockList"></div><div class="empty" id="blockEmpty">אין אתרים חסומים ידנית</div></div>
+   <div class="card"><h3>✅ רשימת מותרים (<span id="allowCount">0</span>)</h3><div class="list" id="allowList"></div><div class="empty" id="allowEmpty">אין אתרים מותרים ידנית</div></div>
+  </div>
+ </section>
+
+ <section class="panel" id="p-requests">
+  <h2>בקשות פתיחה</h2>
+  <p class="sub">כאשר משתמש במכשיר מבקש לפתוח אתר חסום, הבקשה מגיעה לכאן. אישור מוסיף את האתר לרשימת המותרים מיד.</p>
+  <div class="row">
+   <div><label>אתר מבוקש</label><input type="text" id="reqSite" placeholder="example.com" dir="ltr" style="text-align:left"></div>
+   <div><label>מי מבקש</label><input type="text" id="reqWho" placeholder="שם המכשיר / המשתמש"></div>
+   <button class="btn" onclick="addRequest()">שליחת בקשה</button>
+  </div>
+  <div id="reqList"><div class="empty">אין בקשות ממתינות</div></div>
+ </section>
+
+ <section class="panel" id="p-install">
+  <h2>התקנה בטלפון</h2>
+  <p class="sub">כך מתקינים את המערכת על כל טלפון ומחברים אותו לדשבורד שלך:</p>
+  <div class="steps">
+   <div class="step"><div><b>פתח את הקישור הזה בטלפון</b><br>בדפדפן כרום באנדרואיד או ספארי באייפון.</div></div>
+   <div class="step"><div><b>הוסף למסך הבית</b><br>אנדרואיד: תפריט ⋮ ← "הוסף למסך הבית". אייפון: כפתור שיתוף ← "הוסף למסך הבית". זה יופיע כאפליקציה עם אייקון.</div></div>
+   <div class="step"><div><b>צור מכשיר בדשבורד</b><br>בלשונית "מכשירים" הוסף את הטלפון וקבל קוד צימוד בן 6 ספרות.</div></div>
+   <div class="step"><div><b>הורד את קובץ ההגדרות</b><br>הקובץ מכיל את כל החסימות, הרמות והשעות שהגדרת — שמור אותו ושתף למי שמתקין.</div></div>
+  </div>
+  <div class="row" style="margin-top:18px">
+   <button class="btn" onclick="exportConfig()">⬇️ הורדת קובץ הגדרות</button>
+   <button class="btn secondary" onclick="document.getElementById('importFile').click()">⬆️ ייבוא הגדרות מקובץ</button>
+   <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+  <div class="notice"><b>חשוב לדעת:</b> גרסת הקישור הזו היא דשבורד הניהול המלא — הגדרות, מכשירים, בדיקות וסינון תמונות עובדים כאן. סינון כפוי בתוך כל אפליקציה במכשיר (כמו המשגיח / רימון) דורש אפליקציית אנדרואיד מקורית (APK) עם הרשאות VPN ונגישות, שאי אפשר לייצר מקישור. עד אז, ההתקנה למסך הבית + קובץ ההגדרות נותנים שליטה מלאה מהדשבורד.</div>
+ </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var state={master:true,level:'medium',checks:0,stopped:0,devices:[],blocked:[],allowed:[],requests:[],
+ toggles:{shabbat:true,faces:true,prescan:true,ytRestricted:true,ytComments:true},
+ cats:{adult:true,gambling:true,violence:true,social:false,shopping:false,games:false,news:false,music:false,movies:true}};
+var CATS={adult:['תוכן למבוגרים','אתרים ותמונות לא צנועים'],gambling:['הימורים','קזינו והימורי ספורט'],violence:['אלימות','תוכן אלים ומזעזע'],social:['רשתות חברתיות','פייסבוק, אינסטגרם, טיקטוק'],shopping:['קניות','חנויות אונליין'],games:['משחקים','אתרי משחקים'],news:['חדשות','אתרי חדשות'],music:['מוזיקה','סטרימינג ושירים'],movies:['סרטים וסדרות','אתרי צפייה']};
+var KNOWN={adult:['pornhub.com','xvideos.com','xnxx.com'],gambling:['bet365.com','888casino.com','pokerstars.com'],social:['facebook.com','instagram.com','tiktok.com','twitter.com','x.com','snapchat.com'],shopping:['amazon.com','ebay.com','aliexpress.com','shein.com'],games:['roblox.com','fortnite.com','miniclip.com'],news:['ynet.co.il','mako.co.il','walla.co.il','haaretz.co.il'],music:['spotify.com','soundcloud.com'],movies:['netflix.com','sdarot','popcorntime']};
+var PRESETS={light:{adult:1,gambling:1,violence:1,social:0,shopping:0,games:0,news:0,music:0,movies:0},
+ medium:{adult:1,gambling:1,violence:1,social:0,shopping:0,games:0,news:0,music:0,movies:1},
+ strict:{adult:1,gambling:1,violence:1,social:1,shopping:1,games:1,news:0,music:1,movies:1},
+ max:{adult:1,gambling:1,violence:1,social:1,shopping:1,games:1,news:1,music:1,movies:1}};
+var BADWORDS=['porn','sex','xxx','casino','gambling','הימורים','קזינו','מבוגרים בלבד','אלימות קשה'];
+
+function $(id){return document.getElementById(id)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function log(m){var d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' — '+m;var l=$('log');l.insertBefore(d,l.firstChild)}
+function go(t){document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b.dataset.t===t)});document.querySelectorAll('section.panel').forEach(function(s){s.classList.toggle('active',s.id==='p-'+t)});window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+
+$('masterSwitch').onclick=function(){state.master=!state.master;this.setAttribute('aria-checked',state.master);$('masterLabel').textContent=state.master?'הגדרות הסינון פעילות':'הגדרות הסינון מושבתות';log(state.master?'הסינון הופעל':'הסינון הושבת');toast(state.master?'🛡️ הסינון פעיל':'הסינון מושבת')};
+
+function renderCats(){var h='';for(var k in CATS){h+='<div class="cat"><div><b>'+CATS[k][0]+'</b><small>'+CATS[k][1]+'</small></div><button class="switch" role="switch" aria-checked="'+state.cats[k]+'" data-cat="'+k+'" aria-label="'+CATS[k][0]+'"></button></div>'}$('cats').innerHTML=h;
+ document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){var k=b.dataset.cat;state.cats[k]=!state.cats[k];b.setAttribute('aria-checked',state.cats[k]);log((state.cats[k]?'נחסמה קטגוריה: ':'נפתחה קטגוריה: ')+CATS[k][0])}})}
+document.querySelectorAll('#presets .preset').forEach(function(b){b.onclick=function(){state.level=b.dataset.level;document.querySelectorAll('#presets .preset').forEach(function(x){x.classList.toggle('active',x===b)});var p=PRESETS[state.level];for(var k in p)state.cats[k]=!!p[k];renderCats();log('רמת הסינון שונתה ל: '+b.querySelector('b').textContent);toast('רמת סינון: '+b.querySelector('b').textContent)}});
+document.querySelectorAll('[data-toggle]').forEach(function(b){b.onclick=function(){var k=b.dataset.toggle;state.toggles[k]=!state.toggles[k];b.setAttribute('aria-checked',state.toggles[k])}});
+
+var dayNames=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'];
+$('days').innerHTML=dayNames.map(function(d,i){return '<button class="'+(i<6?'on':'')+'" data-day="'+i+'">'+d+'</button>'}).join('');
+document.querySelectorAll('#days button').forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
+
+function stats(){$('stDevices').textContent=state.devices.length;$('stBlocked').textContent=state.blocked.length;$('stChecks').textContent=state.checks;$('stStopped').textContent=state.stopped;
+ $('blockCount').textContent=state.blocked.length;$('allowCount').textContent=state.allowed.length;
+ $('reqBadge').textContent=state.requests.length?'('+state.requests.length+')':''}
+
+function addDevice(){var name=$('devName').value.trim();if(!name){toast('כתוב שם למכשיר');return}
+ var code=String(Math.floor(100000+Math.random()*900000));
+ state.devices.push({name:name,type:$('devType').value,level:$('devLevel').value,code:code});
+ $('devName').value='';renderDevices();stats();log('נוסף מכשיר "'+name+'" עם קוד צימוד');toast('המכשיר נוסף! קוד הצימוד: '+code)}
+function renderDevices(){if(!state.devices.length){$('devList').innerHTML='<div class="empty">עדיין אין מכשירים. הוסף את המכשיר הראשון למעלה.</div>';return}
+ $('devList').innerHTML='<div class="list">'+state.devices.map(function(d,i){
+  return '<div class="item"><div><b>📱 '+esc(d.name)+'</b><small>'+esc(d.type)+' · רמת סינון: '+esc(d.level)+'</small></div>'+
+  '<div style="text-align:center"><div class="code">'+esc(d.code)+'</div><span class="tag">ממתין לחיבור</span></div>'+
+  '<div style="display:flex;gap:8px"><button class="btn secondary small" onclick="copyCode(state.devices['+i+'].code)">העתקת קוד</button><button class="btn danger small" onclick="removeDevice('+i+')">הסרה</button></div></div>'}).join('')+'</div>'}
+function copyCode(c){if(navigator.clipboard)navigator.clipboard.writeText(c);toast('הקוד '+c+' הועתק')}
+function removeDevice(i){log('הוסר מכשיר "'+state.devices[i].name+'"');state.devices.splice(i,1);renderDevices();stats()}
+
+function cleanDomain(v){return v.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]}
+function verdict(domain){
+ if(!state.master)return{block:false,why:'הסינון מושבת כרגע בדשבורד'};
+ if(state.allowed.indexOf(domain)>-1)return{block:false,why:'האתר ברשימת המותרים שלך'};
+ if(state.blocked.indexOf(domain)>-1)return{block:true,why:'האתר ברשימת החסומים שלך'};
+ for(var k in KNOWN){if(state.cats[k]&&KNOWN[k].some(function(d){return domain===d||domain.endsWith('.'+d)}))return{block:true,why:'קטגוריה חסומה: '+CATS[k][0]}}
+ for(var i=0;i<BADWORDS.length;i++){if(domain.indexOf(BADWORDS[i])>-1)return{block:true,why:'מילה חסומה בכתובת: '+BADWORDS[i]}}
+ if(state.level==='max')return{block:true,why:'רמה מקסימלית — רק אתרים שאישרת מראש'};
+ return{block:false,why:'לא נמצא ברשימות החסימה'};
+}
+function checkSite(){var d=cleanDomain($('siteInput').value);if(!d){toast('כתוב כתובת אתר');return}
+ state.checks++;var v=verdict(d);if(v.block)state.stopped++;stats();
+ var r=$('siteResult');r.className='result show '+(v.block?'block':'allow');
+ r.innerHTML='<b>'+(v.block?'🚫 נחסם: ':'✅ מותר: ')+esc(d)+'</b><br>'+esc(v.why)+
+  '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+
+  (v.block?'<button class="btn small" id="siteAction">אשר את האתר</button>':'<button class="btn danger small" id="siteAction">חסום את האתר</button>')+'</div>';
+ $('siteAction').onclick=function(){addList(v.block?'allowed':'blocked',d)};
+ log('נבדק האתר '+d+' — '+(v.block?'נחסם':'מותר'))}
+function addList(which,d){var other=which==='blocked'?'allowed':'blocked';
+ state[other]=state[other].filter(function(x){return x!==d});
+ if(state[which].indexOf(d)===-1)state[which].push(d);
+ renderLists();stats();toast(which==='blocked'?'🚫 '+d+' נחסם':'✅ '+d+' אושר');log((which==='blocked'?'נחסם ידנית: ':'אושר ידנית: ')+d);checkSiteRefresh()}
+function checkSiteRefresh(){if($('siteInput').value.trim()){var keep=state.checks;checkSite();state.checks=keep;stats()}}
+function renderLists(){
+ $('blockList').innerHTML=state.blocked.map(function(d,i){return '<div class="item"><b dir="ltr">'+esc(d)+'</b><button class="btn secondary small" onclick="removeList(\'blocked\','+i+')">הסרה</button></div>'}).join('');
+ $('allowList').innerHTML=state.allowed.map(function(d,i){return '<div class="item"><b dir="ltr">'+esc(d)+'</b><button class="btn secondary small" onclick="removeList(\'allowed\','+i+')">הסרה</button></div>'}).join('');
+ $('blockEmpty').style.display=state.blocked.length?'none':'block';
+ $('allowEmpty').style.display=state.allowed.length?'none':'block'}
+function removeList(which,i){state[which].splice(i,1);renderLists();stats()}
+
+function addRequest(){var s=cleanDomain($('reqSite').value),w=$('reqWho').value.trim()||'משתמש';
+ if(!s){toast('כתוב את האתר המבוקש');return}
+ state.requests.push({site:s,who:w});$('reqSite').value='';$('reqWho').value='';renderRequests();stats();log('בקשת פתיחה חדשה: '+s+' מאת '+w)}
+function renderRequests(){if(!state.requests.length){$('reqList').innerHTML='<div class="empty">אין בקשות ממתינות</div>';return}
+ $('reqList').innerHTML='<div class="list">'+state.requests.map(function(r,i){
+  return '<div class="item"><div><b dir="ltr">'+esc(r.site)+'</b><small>ביקש: '+esc(r.who)+'</small></div>'+
+  '<div style="display:flex;gap:8px"><button class="btn small" onclick="decideReq('+i+',true)">✅ אישור</button><button class="btn danger small" onclick="decideReq('+i+',false)">דחייה</button></div></div>'}).join('')+'</div>'}
+function decideReq(i,ok){var r=state.requests[i];state.requests.splice(i,1);
+ if(ok&&state.allowed.indexOf(r.site)===-1)state.allowed.push(r.site);
+ renderRequests();renderLists();stats();log((ok?'אושרה':'נדחתה')+' בקשת פתיחה: '+r.site);toast(ok?'✅ '+r.site+' נפתח':'הבקשה נדחתה')}
+
+function checkYoutube(){var v=$('ytInput').value.trim();if(!v){toast('הדבק קישור או כתוב חיפוש');return}
+ state.checks++;var low=v.toLowerCase(),bad=null;
+ BADWORDS.forEach(function(w){if(low.indexOf(w)>-1)bad=w});
+ var r=$('ytResult'),f=$('ytFrame');
+ if(bad||!state.master){state.stopped++;stats();f.style.display='none';r.className='result show block';
+  r.innerHTML='<b>🚫 נחסם על ידי הסינון</b><br>'+(!state.master?'הסינון מושבת — הפעל אותו כדי לצפות בבטחה.':'נמצאה מילה חסומה: '+bad);log('יוטיוב: נחסם "'+v+'"');return}
+ stats();r.className='result show allow';
+ var m=v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+ if(m){f.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1';f.style.display='block';
+  r.innerHTML='<b>✅ עבר את הסינון</b><br>מוצג בנגן נקי, בלי המלצות ובלי תגובות.'}
+ else{f.style.display='none';
+  r.innerHTML='<b>✅ החיפוש עבר את הסינון</b><br><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(v)+'&sp=EgIQAQ%253D%253D" target="_blank" rel="noopener" style="color:inherit;font-weight:800">פתח תוצאות מסוננות ביוטיוב ←</a>'}
+ log('יוטיוב: אושר "'+v+'"')}
+
+/* image filter */
+var img=new Image(),imgReady=false;
+$('imgFile').onchange=function(){var file=this.files[0];if(!file)return;
+ img.onload=function(){imgReady=true;drawFiltered()};img.src=URL.createObjectURL(file);log('נטענה תמונה לבדיקת סינון')};
+$('blurRange').oninput=function(){$('blurVal').textContent=this.value;if(imgReady)drawFiltered()};
+$('imgMode').onchange=function(){if(imgReady)drawFiltered()};
+function drawFiltered(peek){var c=$('preview'),ctx=c.getContext('2d');
+ var maxW=900,scale=Math.min(1,maxW/img.width);c.width=img.width*scale;c.height=img.height*scale;
+ c.style.display='block';$('imgEmpty').style.display='none';
+ var mode=$('imgMode').value,amt=+$('blurRange').value;
+ ctx.filter='none';
+ if(peek){ctx.drawImage(img,0,0,c.width,c.height);return}
+ if(mode==='hide'){ctx.fillStyle='#223';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff';ctx.font='bold 28px Heebo';ctx.textAlign='center';ctx.fillText('🚫 תמונה חסומה על ידי הסינון',c.width/2,c.height/2);return}
+ if(mode==='pixel'){var px=Math.max(6,amt),w=Math.max(4,Math.round(c.width/px)),h=Math.max(4,Math.round(c.height/px));
+  var t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(img,0,0,w,h);
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(t,0,0,c.width,c.height);return}
+ ctx.filter='blur('+amt+'px)';ctx.drawImage(img,-amt,-amt,c.width+amt*2,c.height+amt*2);ctx.filter='none'}
+var peek=$('peekBtn');
+peek.addEventListener('pointerdown',function(){if(imgReady)drawFiltered(true)});
+['pointerup','pointerleave'].forEach(function(e){peek.addEventListener(e,function(){if(imgReady)drawFiltered(false)})});
+
+function config(){return{app:'מערכת סינון AI',version:1,master:state.master,level:state.level,categories:state.cats,
+ toggles:state.toggles,blocked:state.blocked,allowed:state.allowed,
+ devices:state.devices.map(function(d){return{name:d.name,type:d.type,level:d.level,code:d.code}}),
+ schedule:{from:$('fromTime').value,to:$('toTime').value,days:Array.from(document.querySelectorAll('#days button.on')).map(function(b){return dayNames[+b.dataset.day]})}}}
+function exportConfig(){var blob=new Blob([JSON.stringify(config(),null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sinun-ai-config.json';a.click();
+ log('הורד קובץ הגדרות');toast('⬇️ קובץ ההגדרות הורד')}
+$('importFile').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();
+ rd.onload=function(){try{var c=JSON.parse(rd.result);
+  state.master=!!c.master;state.level=c.level||'medium';state.cats=Object.assign(state.cats,c.categories);
+  state.blocked=(c.blocked||[]).map(cleanDomain).filter(Boolean);state.allowed=(c.allowed||[]).map(cleanDomain).filter(Boolean);state.devices=(c.devices||[]).map(function(d){return{name:String(d.name||'מכשיר').slice(0,60),type:String(d.type||'').slice(0,30),level:String(d.level||'בינוני').slice(0,20),code:String(d.code||'').replace(/[^0-9]/g,'').slice(0,6)}});
+  $('masterSwitch').setAttribute('aria-checked',state.master);
+  document.querySelectorAll('#presets .preset').forEach(function(x){x.classList.toggle('active',x.dataset.level===state.level)});
+  renderCats();renderLists();renderDevices();stats();log('יובאו הגדרות מקובץ');toast('✅ ההגדרות יובאו בהצלחה')}
+ catch(e){toast('הקובץ לא תקין')}};rd.readAsText(f)};
+
+renderCats();renderLists();stats();
+</script>
+</body>
+</html>
